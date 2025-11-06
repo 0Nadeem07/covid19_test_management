@@ -1,0 +1,79 @@
+{% extends 'covid/base.html' %}
+
+{% block title %}Home - COVID-19 Testing Management System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mx-auto">
+        <!-- Hero Section -->
+        <div class="jumbotron bg-light p-5 rounded-3 text-center mb-4">
+            <h1 class="display-4">
+                <i class="bi bi-shield-check text-primary"></i> 
+                COVID-19 Testing Management System
+            </h1>
+            <p class="lead">Safe, Fast, and Reliable COVID-19 Testing Services</p>
+            <hr class="my-4">
+            <p>Register for a test, track your results, and stay safe. Our professional phlebotomists will collect samples at your doorstep.</p>
+            <div class="d-grid gap-2 d-md-flex justify-content-md-center mt-4">
+                <a href="{% url 'register' %}" class="btn btn-primary btn-lg">
+                    <i class="bi bi-person-plus"></i> Register Now
+                </a>
+                <a href="{% url 'login' %}" class="btn btn-outline-primary btn-lg">
+                    <i class="bi bi-box-arrow-in-right"></i> Login
+                </a>
+            </div>
+        </div>
+
+        <!-- Features -->
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <i class="bi bi-calendar-check display-4 text-primary"></i>
+                        <h5 class="card-title mt-3">Easy Booking</h5>
+                        <p class="card-text">Book your COVID-19 test online in just a few clicks.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <i class="bi bi-house-door display-4 text-primary"></i>
+                        <h5 class="card-title mt-3">Home Collection</h5>
+                        <p class="card-text">Our trained phlebotomists will collect samples at your home.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <i class="bi bi-file-earmark-medical display-4 text-primary"></i>
+                        <h5 class="card-title mt-3">Quick Results</h5>
+                        <p class="card-text">Get your test results quickly and securely online.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Information Section -->
+        <div class="card mt-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-info-circle"></i> About Our Service</h5>
+            </div>
+            <div class="card-body">
+                <p>Our COVID-19 Testing Management System provides a comprehensive solution for booking, tracking, and managing COVID-19 tests. We prioritize safety, accuracy, and convenience.</p>
+                <h6>Key Features:</h6>
+                <ul>
+                    <li>Online test booking system</li>
+                    <li>Home sample collection service</li>
+                    <li>Real-time test status tracking</li>
+                    <li>Secure online report access</li>
+                    <li>Professional phlebotomists</li>
+                    <li>Fast turnaround time</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

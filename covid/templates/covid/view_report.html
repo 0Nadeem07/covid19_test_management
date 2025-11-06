@@ -1,0 +1,102 @@
+{% extends 'covid/base.html' %}
+
+{% block title %}View Report - COVID-19 Testing Management System{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="bi bi-search"></i> Search Test Report</h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-9">
+                            {{ form.search_query }}
+                            {% if form.search_query.errors %}
+                                <div class="text-danger small">{{ form.search_query.errors }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-3">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="bi bi-search"></i> Search
+                            </button>
+                        </div>
+                    </div>
+                    <div class="form-text">You can search by Order Number, Name, or Mobile Number</div>
+                </form>
+            </div>
+        </div>
+
+        {% if test %}
+            <div class="card mt-4 shadow">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="bi bi-file-earmark-medical"></i> Test Report Details</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Order Number:</strong> <span class="text-primary">{{ test.order_number }}</span></p>
+                            <p><strong>Patient Name:</strong> {{ test.full_name }}</p>
+                            <p><strong>Mobile Number:</strong> {{ test.mobile_number }}</p>
+                            <p><strong>Address:</strong> {{ test.address }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Test Date:</strong> {{ test.test_date|date:"M d, Y H:i A" }}</p>
+                            <p>
+                                <strong>Status:</strong> 
+                                {% if test.status == 'Pending' %}
+                                    <span class="badge bg-warning">{{ test.status }}</span>
+                                {% elif test.status == 'Assigned' %}
+                                    <span class="badge bg-info">{{ test.status }}</span>
+                                {% elif test.status == 'Collected' %}
+                                    <span class="badge bg-primary">{{ test.status }}</span>
+                                {% else %}
+                                    <span class="badge bg-success">{{ test.status }}</span>
+                                {% endif %}
+                            </p>
+                            <p>
+                                <strong>Result:</strong> 
+                                {% if test.result == 'Positive' %}
+                                    <span class="badge bg-danger fs-6">{{ test.result }}</span>
+                                {% elif test.result == 'Negative' %}
+                                    <span class="badge bg-success fs-6">{{ test.result }}</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Awaiting Results</span>
+                                {% endif %}
+                            </p>
+                            {% if test.phlebotomist %}
+                                <p><strong>Phlebotomist:</strong> {{ test.phlebotomist.name }}</p>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    {% if test.remarks %}
+                        <hr>
+                        <p><strong>Remarks:</strong></p>
+                        <p class="text-muted">{{ test.remarks }}</p>
+                    {% endif %}
+
+                    <hr>
+                    <p class="text-muted small mb-0">
+                        <i class="bi bi-clock"></i> Last Updated: {{ test.updated_at|date:"M d, Y H:i A" }}
+                    </p>
+                </div>
+            </div>
+
+            {% if test.result %}
+                <div class="card mt-3">
+                    <div class="card-body">
+                        <button onclick="window.print()" class="btn btn-outline-primary">
+                            <i class="bi bi-printer"></i> Print Report
+                        </button>
+                    </div>
+                </div>
+            {% endif %}
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+

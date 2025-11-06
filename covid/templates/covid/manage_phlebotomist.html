@@ -1,0 +1,139 @@
+{% extends 'covid/base.html' %}
+
+{% block title %}Manage Phlebotomists - COVID-19 Testing Management System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2 class="mb-4">
+            <i class="bi bi-people"></i> Manage Phlebotomists
+        </h2>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Add/Edit Phlebotomist Form -->
+    <div class="col-md-4">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    {% if edit_id %}
+                        <i class="bi bi-pencil"></i> Edit Phlebotomist
+                    {% else %}
+                        <i class="bi bi-plus-circle"></i> Add New Phlebotomist
+                    {% endif %}
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="{% if edit_id %}edit{% else %}add{% endif %}">
+                    {% if edit_id %}
+                        <input type="hidden" name="edit_id" value="{{ edit_id }}">
+                    {% endif %}
+                    
+                    <div class="mb-3">
+                        <label for="{{ form.name.id_for_label }}" class="form-label">Name *</label>
+                        {{ form.name }}
+                        {% if form.name.errors %}
+                            <div class="text-danger small">{{ form.name.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.email.id_for_label }}" class="form-label">Email *</label>
+                        {{ form.email }}
+                        {% if form.email.errors %}
+                            <div class="text-danger small">{{ form.email.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.phone.id_for_label }}" class="form-label">Phone *</label>
+                        {{ form.phone }}
+                        {% if form.phone.errors %}
+                            <div class="text-danger small">{{ form.phone.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="{{ form.area.id_for_label }}" class="form-label">Area *</label>
+                        {{ form.area }}
+                        {% if form.area.errors %}
+                            <div class="text-danger small">{{ form.area.errors }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> {% if edit_id %}Update{% else %}Add{% endif %} Phlebotomist
+                        </button>
+                        {% if edit_id %}
+                            <a href="{% url 'manage_phlebotomist' %}" class="btn btn-secondary">
+                                <i class="bi bi-x-circle"></i> Cancel
+                            </a>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Phlebotomist List -->
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-list"></i> Phlebotomist List</h5>
+            </div>
+            <div class="card-body">
+                {% if phlebotomists %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    <th>Area</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for phleb in phlebotomists %}
+                                    <tr>
+                                        <td>{{ forloop.counter }}</td>
+                                        <td>{{ phleb.name }}</td>
+                                        <td>{{ phleb.email }}</td>
+                                        <td>{{ phleb.phone }}</td>
+                                        <td>{{ phleb.area }}</td>
+                                        <td>
+                                            <a href="?edit={{ phleb.id }}" class="btn btn-sm btn-warning" title="Edit">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            <form method="post" style="display: inline;" 
+                                                  onsubmit="return confirm('Are you sure you want to delete this phlebotomist?');">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="action" value="delete">
+                                                <input type="hidden" name="delete_id" value="{{ phleb.id }}">
+                                                <button type="submit" class="btn btn-sm btn-danger" title="Delete">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i> No phlebotomists added yet. Add your first phlebotomist using the form.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

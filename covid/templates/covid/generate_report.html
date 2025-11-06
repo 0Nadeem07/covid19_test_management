@@ -1,0 +1,203 @@
+{% extends 'covid/base.html' %}
+
+{% block title %}Generate Reports - COVID-19 Testing Management System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2 class="mb-4">
+            <i class="bi bi-file-earmark-bar-graph"></i> Generate Reports
+        </h2>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-funnel"></i> Filter Reports</h5>
+            </div>
+            <div class="card-body">
+                <form method="get">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <label class="form-label">Start Date</label>
+                            <input type="date" name="start_date" class="form-control" 
+                                   value="{{ request.GET.start_date }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">End Date</label>
+                            <input type="date" name="end_date" class="form-control" 
+                                   value="{{ request.GET.end_date }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Search (Order/Name/Mobile)</label>
+                            <input type="text" name="search_query" class="form-control" 
+                                   placeholder="Search..." value="{{ request.GET.search_query }}">
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-search"></i> Apply Filters
+                            </button>
+                            <a href="{% url 'generate_report' %}" class="btn btn-secondary">
+                                <i class="bi bi-x-circle"></i> Clear Filters
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics -->
+<div class="row g-3 mb-4">
+    <div class="col-md-2">
+        <div class="card text-center text-white bg-primary">
+            <div class="card-body">
+                <h6>Total</h6>
+                <h3>{{ stats.total }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card text-center text-white bg-warning">
+            <div class="card-body">
+                <h6>Pending</h6>
+                <h3>{{ stats.pending }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card text-center text-white bg-info">
+            <div class="card-body">
+                <h6>Assigned</h6>
+                <h3>{{ stats.assigned }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card text-center text-white bg-primary">
+            <div class="card-body">
+                <h6>Collected</h6>
+                <h3>{{ stats.collected }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card text-center text-white bg-success">
+            <div class="card-body">
+                <h6>Completed</h6>
+                <h3>{{ stats.completed }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-2">
+        <div class="card text-center">
+            <div class="card-body">
+                <h6>Results</h6>
+                <p class="mb-0">
+                    <span class="badge bg-success">-{{ stats.negative }}</span>
+                    <span class="badge bg-danger">+{{ stats.positive }}</span>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Test Reports Table -->
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-table"></i> Test Reports</h5>
+                <button onclick="window.print()" class="btn btn-light btn-sm">
+                    <i class="bi bi-printer"></i> Print
+                </button>
+            </div>
+            <div class="card-body">
+                {% if tests %}
+                    <div class="table-responsive">
+                        <table class="table table-hover table-striped">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Order Number</th>
+                                    <th>Patient Name</th>
+                                    <th>Mobile</th>
+                                    <th>Test Date</th>
+                                    <th>Status</th>
+                                    <th>Result</th>
+                                    <th>Phlebotomist</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for test in tests %}
+                                    <tr>
+                                        <td>{{ forloop.counter }}</td>
+                                        <td><strong>{{ test.order_number }}</strong></td>
+                                        <td>{{ test.full_name }}</td>
+                                        <td>{{ test.mobile_number }}</td>
+                                        <td>{{ test.test_date|date:"M d, Y" }}</td>
+                                        <td>
+                                            {% if test.status == 'Pending' %}
+                                                <span class="badge bg-warning">{{ test.status }}</span>
+                                            {% elif test.status == 'Assigned' %}
+                                                <span class="badge bg-info">{{ test.status }}</span>
+                                            {% elif test.status == 'Collected' %}
+                                                <span class="badge bg-primary">{{ test.status }}</span>
+                                            {% else %}
+                                                <span class="badge bg-success">{{ test.status }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if test.result == 'Positive' %}
+                                                <span class="badge bg-danger">{{ test.result }}</span>
+                                            {% elif test.result == 'Negative' %}
+                                                <span class="badge bg-success">{{ test.result }}</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">Pending</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if test.phlebotomist %}
+                                                {{ test.phlebotomist.name }}
+                                            {% else %}
+                                                <span class="text-muted">-</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <a href="{% url 'assign_test' test.id %}" class="btn btn-sm btn-primary">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i> No test records found matching your criteria.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    @media print {
+        .navbar, .card-header button, .btn, footer {
+            display: none !important;
+        }
+    }
+</style>
+{% endblock %}
+

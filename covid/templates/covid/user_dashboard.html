@@ -1,0 +1,136 @@
+{% extends 'covid/base.html' %}
+
+{% block title %}Dashboard - COVID-19 Testing Management System{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2 class="mb-4">
+            <i class="bi bi-speedometer2"></i> My Dashboard
+        </h2>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="card text-white bg-primary">
+            <div class="card-body">
+                <h5 class="card-title">Total Tests</h5>
+                <h2 class="mb-0">{{ total_tests }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-warning">
+            <div class="card-body">
+                <h5 class="card-title">Pending</h5>
+                <h2 class="mb-0">{{ pending_tests }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <h5 class="card-title">Completed</h5>
+                <h2 class="mb-0">{{ completed_tests }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-info">
+            <div class="card-body">
+                <h5 class="card-title">Results</h5>
+                <p class="mb-0">
+                    <i class="bi bi-check-circle"></i> Negative: {{ negative_results }}<br>
+                    <i class="bi bi-x-circle"></i> Positive: {{ positive_results }}
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-lightning"></i> Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <a href="{% url 'book_test' %}" class="btn btn-primary me-2">
+                    <i class="bi bi-clipboard-plus"></i> Book New Test
+                </a>
+                <a href="{% url 'view_report' %}" class="btn btn-outline-primary">
+                    <i class="bi bi-search"></i> View Reports
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tests Table -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-list-ul"></i> My Tests</h5>
+            </div>
+            <div class="card-body">
+                {% if tests %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Order Number</th>
+                                    <th>Name</th>
+                                    <th>Mobile</th>
+                                    <th>Test Date</th>
+                                    <th>Status</th>
+                                    <th>Result</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for test in tests %}
+                                    <tr>
+                                        <td><strong>{{ test.order_number }}</strong></td>
+                                        <td>{{ test.full_name }}</td>
+                                        <td>{{ test.mobile_number }}</td>
+                                        <td>{{ test.test_date|date:"M d, Y H:i" }}</td>
+                                        <td>
+                                            {% if test.status == 'Pending' %}
+                                                <span class="badge bg-warning">{{ test.status }}</span>
+                                            {% elif test.status == 'Assigned' %}
+                                                <span class="badge bg-info">{{ test.status }}</span>
+                                            {% elif test.status == 'Collected' %}
+                                                <span class="badge bg-primary">{{ test.status }}</span>
+                                            {% else %}
+                                                <span class="badge bg-success">{{ test.status }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            {% if test.result == 'Positive' %}
+                                                <span class="badge bg-danger">{{ test.result }}</span>
+                                            {% elif test.result == 'Negative' %}
+                                                <span class="badge bg-success">{{ test.result }}</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">Pending</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i> You haven't booked any tests yet. 
+                        <a href="{% url 'book_test' %}" class="alert-link">Book your first test now!</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
