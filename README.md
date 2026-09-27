@@ -361,7 +361,3 @@ For any issues or questions:
 
 ---
 
-**Made with ❤️ for STQA Project**
-
-*Stay Safe, Get Tested!*
-
